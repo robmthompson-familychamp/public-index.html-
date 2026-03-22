@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mental Margin — Daily Surrender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #faf9f6; color: #1a1a1a; font-family: 'Jost', sans-serif; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  :root { --gold: #B8962E; --gold-dim: rgba(184,150,46,0.12); --gold-border: rgba(184,150,46,0.35); --mm-bg: #ffffff; --mm-surface: #f5f4f1; --mm-text: #1a1a1a; --mm-muted: #888; --mm-border: rgba(0,0,0,0.1); }
+  #app { width: 100%; max-width: 560px; }
+  .logo-zone { text-align: center; margin-bottom: 1.5rem; padding-top: 0.5rem; }
+  .logo-mm { display: inline-flex; align-items: center; gap: 12px; }
+  .logo-mark { width: 56px; height: 56px; flex-shrink: 0; }
+  .logo-text-block { text-align: left; }
+  .logo-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 600; color: var(--gold); letter-spacing: 0.04em; line-height: 1; }
+  .logo-sub { font-size: 10px; font-weight: 300; color: var(--mm-muted); letter-spacing: 0.14em; text-transform: uppercase; margin-top: 4px; }
+  .divider { width: 48px; height: 1px; background: var(--gold-border); margin: 0 auto 1.5rem; }
+  .tabs { display: flex; gap: 2px; background: var(--mm-surface); border-radius: 10px; padding: 3px; margin-bottom: 1.5rem; }
+  .tab { flex: 1; padding: 9px; border: none; background: transparent; border-radius: 8px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; color: var(--mm-muted); cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em; }
+  .tab.active { background: var(--mm-bg); color: var(--gold); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .streak-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 1.5rem; }
+  .streak-label { font-size: 12px; color: var(--mm-muted); letter-spacing: 0.06em; font-weight: 300; }
+  .streak-count { font-size: 16px; font-weight: 500; color: var(--gold); font-family: 'Cormorant Garamond', serif; }
+  .streak-dots { display: flex; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mm-border); transition: background 0.3s; }
+  .dot.lit { background: var(--gold); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .verse-header { font-family: 'Cormorant Garamond', serif; font-size: 15px; color: var(--mm-muted); text-align: center; font-style: italic; line-height: 1.7; margin-bottom: 1.5rem; padding: 0 0.5rem; }
+  textarea { width: 100%; min-height: 100px; border: 0.5px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); color: var(--mm-text); font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300; padding: 14px 16px; resize: none; outline: none; transition: border-color 0.2s; line-height: 1.6; }
+  textarea:focus { border-color: var(--gold-border); }
+  textarea::placeholder { color: var(--mm-muted); font-style: italic; font-size: 14px; }
+  .cast-btn { display: block; width: 100%; margin-top: 12px; padding: 14px; border: 1px solid var(--gold-border); border-radius: 10px; background: var(--gold-dim); color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 600; letter-spacing: 0.08em; cursor: pointer; transition: all 0.2s; }
+  .cast-btn:hover { background: rgba(184,150,46,0.22); border-color: var(--gold); }
+  .cast-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-box { margin-top: 1.25rem; border: 0.5px solid var(--gold-border); border-radius: 10px; background: var(--mm-surface); padding: 1.25rem 1.5rem; opacity: 0; transform: translateY(8px); transition: opacity 0.4s ease, transform 0.4s ease; }
+  .result-box.visible { opacity: 1; transform: translateY(0); }
+  .result-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 6px; }
+  .result-text { font-size: 15px; color: var(--mm-text); line-height: 1.7; font-weight: 300; }
+  .result-divider { height: 0.5px; background: var(--gold-border); margin: 1rem 0; }
+  .cast-badge { display: inline-block; margin-top: 1rem; padding: 4px 14px; background: var(--gold-dim); border: 0.5px solid var(--gold-border); border-radius: 20px; font-size: 11px; letter-spacing: 0.1em; color: var(--gold); font-weight: 500; }
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .loading-dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); animation: pulse 1.2s ease-in-out infinite; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.3;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+  .log-empty { text-align: center; padding: 2.5rem 1rem; color: var(--mm-muted); font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; line-height: 1.8; }
+  .log-item { border: 0.5px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .log-worry { font-size: 14px; color: var(--mm-muted); text-decoration: line-through; margin-bottom: 8px; font-style: italic; }
+  .log-date { font-size: 11px; color: var(--mm-muted); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .log-scripture { font-size: 15px; color: var(--mm-text); line-height: 1.6; margin-bottom: 8px; border-left: 2px solid var(--gold-border); padding-left: 10px; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+  .log-prayer { font-size: 13px; color: var(--mm-muted); line-height: 1.6; }
+  .log-badge { display: inline-block; margin-top: 6px; padding: 2px 10px; background: var(--gold-dim); border-radius: 20px; font-size: 10px; letter-spacing: 0.1em; color: var(--gold); }
+  .error-msg { color: #c0392b; font-size: 13px; margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="logo-zone">
+    <div class="logo-mm">
+      <svg class="logo-mark" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="28" r="27.5" stroke="#B8962E" stroke-width="1"/>
+        <text x="28" y="36" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="24" font-weight="600" fill="#B8962E">MM</text>
+      </svg>
+      <div class="logo-text-block">
+        <div class="logo-title">Mental Margin</div>
+        <div class="logo-sub">Daily Surrender</div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="streak-bar">
+    <span class="streak-label">Streak</span>
+    <span class="streak-count" id="streakNum">0</span>
+    <div class="streak-dots" id="streakDots"></div>
+    <span class="streak-label">days</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('caster')">Worry Caster</button>
+    <button class="tab" onclick="switchTab('log')">Cast Log</button>
+  </div>
+  <div id="panel-caster" class="panel active">
+    <p class="verse-header">"Cast all your anxiety on him because he cares for you." — 1 Peter 5:7</p>
+    <textarea id="worryInput" placeholder="What worry is occupying your mind today? Bring it here..."></textarea>
+    <button class="cast-btn" id="castBtn" onclick="castIt()">Cast It!</button>
+    <div id="resultBox" class="result-box">
+      <div class="result-label">Scripture for today</div>
+      <div id="scriptureText" class="result-text"></div>
+      <div class="result-divider"></div>
+      <div class="result-label">Prayer to carry with you</div>
+      <div id="prayerText" class="result-text"></div>
+      <div><span class="cast-badge">Cast on God</span></div>
+    </div>
+    <div id="errorMsg" class="error-msg" style="display:none;"></div>
+  </div>
+  <div id="panel-log" class="panel">
+    <div id="logContent"></div>
+  </div>
+</div>
+<script>
+  let castLog = JSON.parse(localStorage.getItem('mm_cast_log') || '[]');
+  let streak = parseInt(localStorage.getItem('mm_streak') || '0');
+  let lastCast = localStorage.getItem('mm_last_cast') || '';
+  function today() { return new Date().toISOString().split('T')[0]; }
+  function updateStreak() {
+    document.getElementById('streakNum').textContent = streak;
+    const dots = document.getElementById('streakDots');
+    dots.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i < streak % 8 ? ' lit' : '');
+      dots.appendChild(d);
+    }
+  }
+  function switchTab(t) {
+    document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', (i === 0 && t === 'caster') || (i === 1 && t === 'log')));
+    document.getElementById('panel-caster').classList.toggle('active', t === 'caster');
+    document.getElementById('panel-log').classList.toggle('active', t === 'log');
+    if (t === 'log') renderLog();
+  }
+  function renderLog() {
+    const el = document.getElementById('logContent');
+    if (castLog.length === 0) {
+      el.innerHTML = '<div class="log-empty">Nothing cast yet.<br>Your surrendered worries will appear here,<br>a record of God\'s faithfulness.</div>';
+      return;
+    }
+    el.innerHTML = castLog.slice().reverse().map(item => `
+      <div class="log-item">
+        <div class="log-date">${item.date}</div>
+        <div class="log-worry">"${item.worry}"</div>
+        <div class="log-scripture">${item.scripture}</div>
+        <div class="log-prayer">${item.prayer}</div>
+        <span class="log-badge">Cast on God</span>
+      </div>
+    `).join('');
+  }
+  async function castIt() {
+    const worry = document.getElementById('worryInput').value.trim();
+    if (!worry) return;
+    const btn = document.getElementById('castBtn');
+    const resultBox = document.getElementById('resultBox');
+    const scriptureEl = document.getElementById('scriptureText');
+    const prayerEl = document.getElementById('prayerText');
+    const errEl = document.getElementById('errorMsg');
+    btn.disabled = true;
+    errEl.style.display = 'none';
+    resultBox.classList.remove('visible');
+    scriptureEl.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+    prayerEl.innerHTML = '';
+    resultBox.classList.add('visible');
+    try {
+      const res = await fetch('https://project-q3dpz.vercel.app/api/proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: `You are a compassionate Christian devotional assistant for Mental Margin, a faith-based tool about casting worries on God. A user has shared this worry: "${worry}"\n\nPlease respond with ONLY valid JSON (no markdown, no preamble) in this exact format:\n{\n  "scripture": "A relevant Bible verse (include the full verse text and reference)",\n  "prayer": "A short, personal, heartfelt prayer (3-4 sentences) written in first person as if the user is praying it, surrendering this specific worry to God. Start with Father, or Lord,"\n}\n\nMake the scripture directly relevant to their specific worry. Make the prayer specific to what they shared, not generic.` }]
+        })
+      });
+      const data = await res.json();
+      const raw = data.content.map(b => b.text || '').join('');
+      const clean = raw.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(clean);
+      scriptureEl.textContent = parsed.scripture;
+      prayerEl.textContent = parsed.prayer;
+      const t = today();
+      if (lastCast !== t) {
+        streak = lastCast === new Date(new Date() - 86400000).toISOString().split('T')[0] ? streak + 1 : 1;
+        lastCast = t;
+        localStorage.setItem('mm_streak', streak);
+        localStorage.setItem('mm_last_cast', lastCast);
+        updateStreak();
+      }
+      castLog.push({ date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), worry, scripture: parsed.scripture, prayer: parsed.prayer });
+      localStorage.setItem('mm_cast_log', JSON.stringify(castLog));
+    } catch(e) {
+      resultBox.classList.remove('visible');
+      errEl.textContent = 'Something went wrong. Please try again.';
+      errEl.style.display = 'block';
+    }
+    btn.disabled = false;
+  }
+  updateStreak();
+</script>
+</body>
+</html>
